@@ -1,21 +1,11 @@
-import { MapPin } from 'lucide-react'
+import { useState } from 'react'
+import { MapPin, Crosshair } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
-
 import MapView from '../components/common/MapView'
-
-function EmptyPinState() {
-  return (
-    <div className="pin-empty">
-      <MapPin size={42} />
-      <p>
-        Click on the map to pin the location of lost/found item.
-      </p>
-    </div>
-  )
-}
 
 export default function Home({ items, setSelectedItem }) {
   const navigate = useNavigate()
+  const [selectedLocation, setSelectedLocation] = useState(null)
 
   return (
     <section className="home-page">
@@ -23,13 +13,37 @@ export default function Home({ items, setSelectedItem }) {
         <MapView
           items={items}
           onSelect={setSelectedItem}
+          onPick={setSelectedLocation}
+          selected={selectedLocation}
         />
       </div>
 
-      <aside className="pin-panel">
-        <h2>PIN LOCATION</h2>
+      <aside className={`pin-panel ${selectedLocation ? 'has-selection' : ''}`}>
+        <div className="pin-panel-heading">
+          <div>
+            <span className="eyebrow">MAP LOCATION</span>
+            <h2>Pin a location</h2>
+          </div>
+          <span className="pin-panel-icon"><MapPin size={19} /></span>
+        </div>
 
-        <EmptyPinState />
+        {selectedLocation ? (
+          <div className="selected-location-details" aria-live="polite">
+            <div className="selected-location-title"><Crosshair size={17} /> Location selected</div>
+            <div className="coordinate-row">
+              <span>Latitude</span><strong>{selectedLocation.lat.toFixed(6)}</strong>
+            </div>
+            <div className="coordinate-row">
+              <span>Longitude</span><strong>{selectedLocation.lng.toFixed(6)}</strong>
+            </div>
+            <button className="text-button" type="button" onClick={() => setSelectedLocation(null)}>Clear selection</button>
+          </div>
+        ) : (
+          <div className="pin-empty">
+            <MapPin size={34} />
+            <p>Tap anywhere on the map to pin where the item was lost or found.</p>
+          </div>
+        )}
 
         <button
           type="button"
