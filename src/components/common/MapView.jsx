@@ -25,6 +25,8 @@ function ClickHandler({ onPick }) {
       onPick?.({
         lat: event.latlng.lat,
         lng: event.latlng.lng,
+        source: 'Manual pin',
+        locationName: '',
       });
     },
   });
@@ -92,6 +94,8 @@ function LocationSearchControl({ onPick }) {
     const coordinates = {
       lat: latitude,
       lng: longitude,
+      source: 'Search',
+      locationName: place.display_name,
     };
 
     map.flyTo([latitude, longitude], 16, {
@@ -188,7 +192,7 @@ function LocationSearchControl({ onPick }) {
 }
 
 // Handles current location detection
-function LocateMeControl() {
+function LocateMeControl({ onPick }) {
   const map = useMap();
 
   const [loading, setLoading] = useState(false);
@@ -235,6 +239,13 @@ function LocateMeControl() {
 
         setUserLocation(location);
         setAccuracy(accuracy);
+        onPick?.({
+          lat: latitude,
+          lng: longitude,
+          source: 'GPS',
+          locationName: '',
+          accuracy,
+        });
 
         map.flyTo(location, 16, {
           duration: 1.5,
@@ -353,7 +364,7 @@ export default function MapView({
         <ClickHandler onPick={onPick} />
 
         {/* Current location control */}
-        <LocateMeControl />
+        <LocateMeControl onPick={onPick} />
 
         {/* Lost and found markers */}
         {items.map((item) => (

@@ -20,7 +20,7 @@
   .sidebar { display: none; }
   .mobile-bottom-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 1200;
-    display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr));
     min-height: 64px; padding: 7px 5px calc(7px + env(safe-area-inset-bottom));
     background: rgba(21, 26, 33, 0.97); border-top: 1px solid #303843;
     backdrop-filter: blur(14px);
@@ -34,7 +34,7 @@
 }
 
 @media (max-width: 360px) {
-  .mobile-bottom-nav { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .mobile-bottom-nav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .mobile-nav-link { font-size: 8px; }
   .mobile-nav-link svg { width: 18px; height: 18px; }
 }

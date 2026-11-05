@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
-export default function YourReports({ items, setSelectedItem }) {
+export default function YourReports({ items }) {
   const [tab, setTab] = useState('All')
+  const navigate = useNavigate()
 
   const myReports = items.filter((item) => tab === 'All' || item.type === tab)
 
@@ -44,7 +45,7 @@ export default function YourReports({ items, setSelectedItem }) {
               <h3>{item.name}</h3>
               <p>{item.location}</p>
               <small>{item.date}</small>
-              <button onClick={() => setSelectedItem(item)}>View report</button>
+              <button onClick={() => navigate(`/item/${item.id}`)}>View report</button>
             </div>
           </div>
         ))}
