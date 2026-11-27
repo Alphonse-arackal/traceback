@@ -47,3 +47,166 @@
   .icon-button { padding: 8px; }
   .user-avatar { width: 36px; height: 36px; }
 }
+
+
+/* HEADER ACTIONS */
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* LOGOUT BUTTON */
+.logout-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  background: transparent;
+  border: 1px solid #394451;
+  border-radius: 8px;
+  color: #ef7777;
+  font-size: 12px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.logout-button:hover {
+  background: rgba(239, 119, 119, 0.1);
+  border-color: #ef7777;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .header-actions {
+    gap: 7px;
+  }
+
+  .logout-button {
+    padding: 9px;
+  }
+
+  .logout-button span {
+    display: none;
+  }
+}
+
+/* ============================================
+   HEADER ACTIONS
+============================================ */
+
+.header-actions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 15px;
+  flex-shrink: 0;
+}
+
+/* PROFILE */
+.header-actions .user-chip {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-decoration: none;
+}
+
+/* LOGOUT BUTTON */
+.logout-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 9px 13px;
+  background: transparent;
+  border: 1px solid #394451;
+  border-radius: 8px;
+  color: #ef7777;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.logout-button:hover {
+  background: rgba(239, 119, 119, 0.1);
+  border-color: #ef7777;
+}
+
+/* ============================================
+   RESPONSIVE
+============================================ */
+
+@media (max-width: 850px) {
+  .header-actions {
+    margin-left: auto;
+    gap: 8px;
+  }
+}
+
+@media (max-width: 700px) {
+  .header-actions {
+    margin-left: auto;
+    gap: 7px;
+  }
+
+  .logout-button {
+    padding: 9px;
+  }
+
+  .logout-button span {
+    display: none;
+  }
+}
+
+/* ============================================
+   SUPER ADMIN DASHBOARD BUTTON
+============================================ */
+
+.admin-dashboard-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 9px 13px;
+
+  border: 1px solid rgba(255, 148, 31, 0.35);
+  border-radius: 9px;
+
+  color: #ffad4d;
+  background: rgba(255, 148, 31, 0.09);
+
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  white-space: nowrap;
+
+  transition: all 0.2s ease;
+}
+
+.admin-dashboard-button:hover {
+  color: #15191f;
+  background: #ff941f;
+  border-color: #ff941f;
+  transform: translateY(-1px);
+}
+
+.admin-dashboard-button svg {
+  flex-shrink: 0;
+}
+
+/* MOBILE */
+@media (max-width: 600px) {
+  .admin-dashboard-button {
+    gap: 6px;
+    padding: 9px;
+    font-size: 0;
+  }
+
+  .admin-dashboard-button svg {
+    width: 19px;
+    height: 19px;
+  }
+}

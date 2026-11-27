@@ -11,10 +11,11 @@ import {
   CheckCircle2,
   ShieldCheck,
   Loader2,
+  AlertCircle,
 } from 'lucide-react'
 
 import MapView from '../components/common/MapView'
-import { createItem } from '../services/api'
+import { createItem, updateItem } from '../services/api'
 
 const categories = [
   'Wallets & Purses',
@@ -32,9 +33,11 @@ const categories = [
 const MAX_IMAGES = 5
 const MAX_FILE_SIZE = 5 * 1024 * 1024
 
-export default function ReportItem({ addItem }) {
+export default function ReportItem({ addItem, token }) {
   const routeLocation = useLocation()
   const navigate = useNavigate()
+  const editItem = routeLocation.state?.editItem || null
+  const isEditing = Boolean(editItem)
 
   const [step, setStep] = useState(1)
   const [type, setType] = useState('Lost')
@@ -55,6 +58,7 @@ export default function ReportItem({ addItem }) {
   const [locationConfirmed, setLocationConfirmed] = useState(false)
 
   const [images, setImages] = useState([])
+  const [existingImage, setExistingImage] = useState('')
 
   const [errors, setErrors] = useState({})
   const [imageError, setImageError] = useState('')
@@ -62,6 +66,35 @@ export default function ReportItem({ addItem }) {
   // Submission states
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState('')
+
+  // ============================================
+  // PREFILL FORM WHEN EDITING A REPORT
+  // ============================================
+  useEffect(() => {
+    if (!editItem) return
+
+    setType(editItem.type || 'Lost')
+    setName(editItem.name || '')
+    setCategory(editItem.category || categories[0])
+    setDescription(editItem.description || '')
+    setDate(editItem.dateInput || '')
+    setContactName(editItem.contactName || '')
+    setContactPhone(editItem.contactPhone || '')
+    setContactWhatsapp(editItem.contactWhatsapp || '')
+    setContactEmail(editItem.contactEmail || '')
+    setLocationName(editItem.location || '')
+    setExistingImage(editItem.image || '')
+
+    if (editItem.lat != null && editItem.lng != null) {
+      setPin({
+        lat: Number(editItem.lat),
+        lng: Number(editItem.lng),
+        locationName: editItem.location || '',
+        source: 'Saved report location',
+      })
+      setLocationConfirmed(true)
+    }
+  }, [editItem])
 
   // ============================================
   // HANDLE LOCATION FROM OTHER PAGES
@@ -234,6 +267,11 @@ export default function ReportItem({ addItem }) {
   // SUBMIT REPORT TO BACKEND
   // ============================================
   const submit = async () => {
+    if (!token) {
+      setSubmitError('Your session has expired. Please sign in again.')
+      return
+    }
+
     if (!locationConfirmed || !pin) {
       setStep(2)
       return
@@ -290,6 +328,11 @@ export default function ReportItem({ addItem }) {
         contactEmail.trim()
       )
 
+      formData.append(
+        'contact[whatsapp]',
+        contactWhatsapp.trim()
+      )
+
       // Upload the first image
       if (images.length > 0) {
         formData.append(
@@ -298,14 +341,16 @@ export default function ReportItem({ addItem }) {
         )
       }
 
-      // Send to backend
-      const createdItem = await createItem(formData)
+      // Create a new report or update the existing report
+      const savedItem = isEditing
+        ? await updateItem(editItem.id, formData, token)
+        : await createItem(formData, token)
 
-      // Update frontend state
-      addItem(createdItem)
+      // Update shared frontend state
+      addItem(savedItem)
 
-      // Navigate after successful submission
-      navigate('/reports')
+      // Return to Your Reports
+      navigate('/reports', { replace: true })
 
     } catch (error) {
       console.error('Failed to submit report:', error)
@@ -354,11 +399,12 @@ export default function ReportItem({ addItem }) {
               COMMUNITY LOST & FOUND
             </span>
 
-            <h1>Report an item</h1>
+            <h1>{isEditing ? 'Edit report' : 'Report an item'}</h1>
 
             <p>
-              Share the details so the community can help
-              reunite an item with its owner.
+              {isEditing
+                ? 'Update the details of your existing report.'
+                : 'Share the details so the community can help reunite an item with its owner.'}
             </p>
           </div>
 
@@ -530,6 +576,13 @@ export default function ReportItem({ addItem }) {
               </p>
 
               <div className="upload-row">
+
+                {existingImage && images.length === 0 && (
+                  <div className="preview-image">
+                    <img src={existingImage} alt="Current report" />
+                    <span className="optional-label">Current photo</span>
+                  </div>
+                )}
 
                 {images.map((image, index) => (
                   <div
@@ -916,6 +969,12 @@ export default function ReportItem({ addItem }) {
               </div>
             )}
 
+            {images.length === 0 && existingImage && (
+              <div className="review-image-row">
+                <img src={existingImage} alt="Current report" />
+              </div>
+            )}
+
             {/* Submission error */}
             {submitError && (
               <div className="report-submit-error">
@@ -949,13 +1008,13 @@ export default function ReportItem({ addItem }) {
                       className="spinner"
                     />
 
-                    Submitting...
+                    {isEditing ? 'Saving changes...' : 'Submitting...'}
                   </>
                 ) : (
                   <>
                     <CheckCircle2 size={16} />
 
-                    Submit report
+                    {isEditing ? 'Save changes' : 'Submit report'}
                   </>
                 )}
               </button>

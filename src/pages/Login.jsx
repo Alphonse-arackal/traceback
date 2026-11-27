@@ -1,61 +1,49 @@
+
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { useAuth } from '../context/AuthContext'
+import { GoogleLogin } from '@react-oauth/google'
+import { MapPin } from 'lucide-react'
 
-import {
-  MapPin,
-  Eye,
-  EyeOff,
-  Mail,
-  Lock,
-  ArrowRight,
-} from 'lucide-react'
-
-import { loginUser } from '../services/api'
+import { googleLogin } from '../services/api'
 import '../styles/Login.css'
 
 export default function Login() {
   const navigate = useNavigate()
-
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
+  const { saveAuth } = useAuth()
 
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  // ============================================
-  // LOGIN
-  // ============================================
-  const handleSubmit = async (e) => {
-    e.preventDefault()
-
+  // GOOGLE LOGIN
+  const handleGoogleSuccess = async (credentialResponse) => {
     setError('')
 
     try {
       setLoading(true)
 
-      const data = await loginUser({
-        email,
-        password,
-      })
-
-      // Store authentication data
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.user))
-
-      // Redirect to homepage
-      navigate('/')
-
-    } catch (err) {
-      console.error('Login error:', err)
-
-      setError(
-        err.message || 'Login failed. Please try again.'
+      const data = await googleLogin(
+        credentialResponse.credential
       )
 
+      // Save authentication details
+      saveAuth(data)
+
+      // Navigate to dashboard after successful login
+      navigate('/home', { replace: true })
+
+    } catch (err) {
+      console.error('Google login error:', err)
+      setError(
+        err.message || 'Google login failed. Please try again.'
+      )
     } finally {
       setLoading(false)
     }
+  }
+
+  const handleGoogleError = () => {
+    setError('Google sign-in was unsuccessful. Please try again.')
   }
 
   return (
@@ -84,111 +72,45 @@ export default function Login() {
             <MapPin size={24} />
           </div>
 
-          <h2>Welcome back</h2>
+          <h2>Welcome to TraceBack</h2>
 
-          <p>
-            Sign in to your account to continue
-          </p>
+          <p>Sign in to continue to your account</p>
         </div>
 
-        {/* FORM */}
-        <form
-          className="auth-form"
-          onSubmit={handleSubmit}
-        >
-
-          {/* EMAIL */}
-          <div className="auth-field">
-            <label htmlFor="email">
-              Email address
-            </label>
-
-            <div className="auth-input-wrapper">
-              <Mail size={18} />
-
-              <input
-                id="email"
-                type="email"
-                placeholder="Enter your email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-              />
-            </div>
+        {/* ERROR MESSAGE */}
+        {error && (
+          <div className="auth-error" role="alert">
+            {error}
           </div>
+        )}
 
-          {/* PASSWORD */}
-          <div className="auth-field">
-            <label htmlFor="password">
-              Password
-            </label>
-
-            <div className="auth-input-wrapper">
-              <Lock size={18} />
-
-              <input
-                id="password"
-                type={showPassword ? 'text' : 'password'}
-                placeholder="Enter your password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-              />
-
-              <button
-                type="button"
-                className="auth-password-toggle"
-                onClick={() => setShowPassword(prev => !prev)}
-                aria-label={
-                  showPassword
-                    ? 'Hide password'
-                    : 'Show password'
-                }
-              >
-                {showPassword
-                  ? <EyeOff size={18} />
-                  : <Eye size={18} />
-                }
-              </button>
-            </div>
-          </div>
-
-          {/* FORGOT PASSWORD */}
-          <div className="auth-options">
-            <Link to="/forgot-password">
-              Forgot password?
-            </Link>
-          </div>
-
-          {/* ERROR */}
-          {error && (
-            <div className="auth-error">
-              {error}
-            </div>
+        {/* GOOGLE LOGIN */}
+        <div className="google-login-wrapper">
+          {loading ? (
+            <button
+              className="auth-submit-button"
+              disabled
+            >
+              <span>Signing in...</span>
+            </button>
+          ) : (
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={handleGoogleError}
+              theme="filled_black"
+              shape="rectangular"
+              size="large"
+              text="continue_with"
+              width="100%"
+            />
           )}
-
-          {/* SUBMIT */}
-          <button
-            type="submit"
-            className="auth-submit-button"
-            disabled={loading}
-          >
-            <span>
-              {loading ? 'Signing in...' : 'Sign In'}
-            </span>
-
-            {!loading && <ArrowRight size={18} />}
-          </button>
-
-        </form>
+        </div>
 
         {/* FOOTER */}
         <div className="auth-footer">
-          <span>Don't have an account?</span>
-
-          <Link to="/register">
-            Create account
-          </Link>
+          <span>
+            New to TraceBack? Your account will be created automatically.
+          </span>
         </div>
 
       </div>

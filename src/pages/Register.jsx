@@ -28,44 +28,51 @@ export default function Register() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
 
-  // ============================================
   // REGISTER
-  // ============================================
   const handleSubmit = async (e) => {
     e.preventDefault()
-
     setError('')
 
-    // Check password match
     if (password !== confirmPassword) {
       setError('Passwords do not match')
       return
     }
 
-    // Check password length
     if (password.length < 6) {
       setError('Password must be at least 6 characters long')
       return
     }
 
+    const normalizedEmail = email.trim().toLowerCase()
+
     try {
       setLoading(true)
 
-      const data = await registerUser({
-        name,
-        email,
+      await registerUser({
+        name: name.trim(),
+        email: normalizedEmail,
         password,
       })
 
-      // Store authentication data
-      localStorage.setItem('token', data.token)
-      localStorage.setItem('user', JSON.stringify(data.user))
-
-      // Redirect to home
-      navigate('/')
+      // Redirect to email verification
+      navigate('/verify-email', {
+        state: {
+          email: normalizedEmail,
+        },
+      })
 
     } catch (err) {
       console.error('Registration error:', err)
+
+      // Redirect existing unverified accounts
+      if (err.message.toLowerCase().includes('not verified')) {
+        navigate('/verify-email', {
+          state: {
+            email: normalizedEmail,
+          },
+        })
+        return
+      }
 
       setError(
         err.message || 'Registration failed. Please try again.'
@@ -96,7 +103,6 @@ export default function Register() {
       {/* REGISTER CARD */}
       <div className="auth-card">
 
-        {/* HEADER */}
         <div className="auth-header">
           <div className="auth-welcome-icon">
             <User size={24} />
@@ -117,9 +123,7 @@ export default function Register() {
 
           {/* NAME */}
           <div className="auth-field">
-            <label htmlFor="name">
-              Full name
-            </label>
+            <label htmlFor="name">Full name</label>
 
             <div className="auth-input-wrapper">
               <User size={18} />
@@ -137,9 +141,7 @@ export default function Register() {
 
           {/* EMAIL */}
           <div className="auth-field">
-            <label htmlFor="email">
-              Email address
-            </label>
+            <label htmlFor="email">Email address</label>
 
             <div className="auth-input-wrapper">
               <Mail size={18} />
@@ -157,9 +159,7 @@ export default function Register() {
 
           {/* PASSWORD */}
           <div className="auth-field">
-            <label htmlFor="password">
-              Password
-            </label>
+            <label htmlFor="password">Password</label>
 
             <div className="auth-input-wrapper">
               <Lock size={18} />
@@ -178,16 +178,13 @@ export default function Register() {
                 type="button"
                 className="auth-password-toggle"
                 onClick={() => setShowPassword(prev => !prev)}
-                aria-label={
-                  showPassword
-                    ? 'Hide password'
-                    : 'Show password'
-                }
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
-                {showPassword
-                  ? <EyeOff size={18} />
-                  : <Eye size={18} />
-                }
+                {showPassword ? (
+                  <EyeOff size={18} />
+                ) : (
+                  <Eye size={18} />
+                )}
               </button>
             </div>
           </div>
@@ -203,11 +200,7 @@ export default function Register() {
 
               <input
                 id="confirmPassword"
-                type={
-                  showConfirmPassword
-                    ? 'text'
-                    : 'password'
-                }
+                type={showConfirmPassword ? 'text' : 'password'}
                 placeholder="Confirm your password"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
@@ -217,24 +210,21 @@ export default function Register() {
               <button
                 type="button"
                 className="auth-password-toggle"
-                onClick={() =>
-                  setShowConfirmPassword(prev => !prev)
-                }
+                onClick={() => setShowConfirmPassword(prev => !prev)}
                 aria-label={
-                  showConfirmPassword
-                    ? 'Hide password'
-                    : 'Show password'
+                  showConfirmPassword ? 'Hide password' : 'Show password'
                 }
               >
-                {showConfirmPassword
-                  ? <EyeOff size={18} />
-                  : <Eye size={18} />
-                }
+                {showConfirmPassword ? (
+                  <EyeOff size={18} />
+                ) : (
+                  <Eye size={18} />
+                )}
               </button>
             </div>
           </div>
 
-          {/* ERROR MESSAGE */}
+          {/* ERROR */}
           {error && (
             <div className="auth-error">
               {error}

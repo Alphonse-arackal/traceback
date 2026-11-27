@@ -476,3 +476,59 @@
   opacity: 0.7;
   cursor: not-allowed;
 }
+
+
+
+/* AUTH DIVIDER */
+
+.auth-divider {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 22px 0;
+  color: #89919d;
+  font-size: 12px;
+}
+
+.auth-divider::before,
+.auth-divider::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: #343c48;
+}
+
+.google-login-wrapper {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.google-login-wrapper > div {
+  max-width: 100%;
+}
+
+
+.auth-success {
+  color: #22c55e;
+  font-size: 14px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: rgba(34, 197, 94, 0.1);
+}
+
+.auth-resend-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: none;
+  background: transparent;
+  color: var(--accent, #f97316);
+  cursor: pointer;
+  font: inherit;
+}
+
+.auth-resend-button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
